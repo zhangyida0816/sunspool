@@ -9,7 +9,7 @@ function World(canvas) {
  let W,H,F,Y,X,CX,CY,CZ,T;
  function resize(){
    W=innerWidth;H=innerHeight;
-   const d=min(2,devicePixelRatio||1,Math.sqrt(3100000/(W*H)));
+   const d=min(2,devicePixelRatio||1,Math.sqrt(2300000/(W*H)));
    canvas.width=W*d;canvas.height=H*d;c.setTransform(d,0,0,d,0,0);
  }
  resize();addEventListener('resize',resize);
@@ -45,7 +45,7 @@ function World(canvas) {
    for(let j=0;j<9;j++) lobes.push([(random()-.5)*r*8,r*(.22+random()*.8)]);
    clouds.push({a,b,r,lobes});
  }
- for(let i=0;i<2500;i++)waves.push([(random()-.5)*105,random()*100,random(),random()]);
+ for(let i=0;i<1820;i++)waves.push([(random()-.5)*105,random()*100,random(),random()]);
  function sky(s){
    const dusk=clamp((s.z-255)/560,0,1);
    const sx=X+H*(.255-.43*dusk)-CX*.011*H, sy=Y-(.137-.104*dusk)*H, r=.092*H;
@@ -126,10 +126,10 @@ function World(canvas) {
  function coast(){
    for(let i=islands.length-1;i>=0;i--){
      const {x,z,r,h,mesh,beacon}=islands[i],d=z-CZ;
-     if(d<1||d>218)continue;
+     if(d<1||d>191)continue;
      let [a,b,k]=project(x,0,z);
      if(abs(a-X)>(W*.55+r*k*2))continue;
-     c.globalAlpha=clamp(1-(d-35)/188,0,1);
+     c.globalAlpha=clamp(1-(d-38)/153,0,1);
      for(let j=3;j>=0;j--){
        let ps=[];
        for(let n=0;n<22;n++){
@@ -141,7 +141,7 @@ function World(canvas) {
      for(const tri of mesh){
        const v=tri.v.map(p=>project(...p));
        if(v.some(p=>p[2]<=0))continue;
-       poly(v,tri.col);c.strokeStyle=tri.col;c.lineWidth=.55;c.stroke();
+       poly(v,tri.col);c.strokeStyle=tri.col;c.lineWidth=.55;if(d<80)c.stroke();
      }
      if(beacon){
        const [u,v]=project(x,h+7.5,z);

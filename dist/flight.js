@@ -66,6 +66,14 @@ const Flight = (() => {
     }
     return s;
   }
-  return {rings,center,speed,start,step,clamp};
+  // The demonstration feeds the same target input as a drag gesture.
+  function pilot(s) {
+    const g=rings[s.next], d=g.z-s.z;
+    const target=center(g,s.t+d/speed(s.next));
+    if(g.current&&!s.charged&&d>14)target.y=1.25;
+    const slow=g.current && d<29 && (s.charged ? d>8 : d>14);
+    return {target,slow};
+  }
+  return {rings,center,speed,start,step,clamp,pilot};
 })();
 if(typeof module!=='undefined') module.exports=Flight;

@@ -28,3 +28,9 @@ for(const hit of [true,false]){
  assert.equal(s.score,hit?500:0);
 }
 console.log('Skim refill, bonus, reset and missed follow-up passed.');
+for(const fps of [14,30,60,120]){
+ const game=F.start();
+ for(let i=0;i<fps*65 && game.status==='flying';i++)F.step(game,F.pilot(game),1/fps);
+ console.log('Demo',fps,game.status,game.score,game.hits,game.perfect,game.skims);
+ assert.equal(game.status,'won');assert.equal(game.hits,24);assert.equal(game.skims,6);
+}

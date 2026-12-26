@@ -14,34 +14,45 @@ function photo(){
 }
 $('close').onclick=()=>$('still').close();
 $('photo').onclick=photo;
-let reticle=null;
+let reticle=null, demo=false, elapsed=0, frames=0;
 let s=Flight.start(),mode='title',last=0,clock=0,feedback=0,best=0;
 let keys=new Set(),drag=null,target=null,focus=false,trail=[],burst=[],roll=0;
 try{best=Number(localStorage.getItem('sunspool1')||0)}catch{}
 function display(state){
  mode=state;
  $('tools').classList.toggle('flying',mode==='play');
+ $('demo').hidden=state==='pause';
+ $('pause').textContent=demo?'×':'Ⅱ';
+ $('pause').setAttribute('aria-label',demo?'Exit demo':'Pause');
  $('screen').hidden=state==='play'; $('hud').hidden=state!=='play';
  if(state==='play')return;
  keys.clear();focus=false;drag=target=null;
  $('best').textContent=best?'BEST  '+best.toLocaleString():'';
- if(state==='title')return;
+ if(state==='title'){
+   $('title').textContent='Sunspool';$('label').textContent='A PAPER FLIGHT';
+   $('launch').textContent='TAKE FLIGHT';
+   $('desc').textContent='Fly through 24 rings. Four misses end the flight.';
+   return;
+ }
  const pause=state==='pause';
  $('title').textContent=pause?'Paused':state==='won'?'Landfall':'Unraveled';
  $('desc').textContent=pause?'Keep the white diamond inside the gold ring.':s.hits+' rings  ·  '+s.perfect+' perfect  ·  '+s.peak+' best streak  ·  '+s.skims+' skims';
- $('label').textContent=s.score.toLocaleString()+' POINTS';
+ $('label').textContent=(demo?'DEMO  ·  ':'')+s.score.toLocaleString()+' POINTS';
  $('launch').textContent=pause?'RESUME':'FLY AGAIN';
 }
-function launch(){
+function launch(show=false){
  if(mode==='play')return;
- if(mode!=='pause'){s=Flight.start();$('call').textContent='';roll=0;feedback=0;burst=[];trail=[]}
+ if(mode!=='pause'){demo=show;elapsed=frames=0;s=Flight.start();$('call').textContent='';roll=0;feedback=0;burst=[];trail=[]}
  breeze.rush(180,1600,.63);display('play');last=performance.now();
 }
-function pause(){if(mode==='play')display('pause');else if(mode==='pause')launch()}
-$('launch').onclick=launch;$('pause').onclick=pause;
+function pause(){
+ if(demo&&mode==='play'){demo=false;s=Flight.start();trail=[];display('title');return}
+ if(mode==='play')display('pause');else if(mode==='pause')launch()}
+$('launch').onclick=()=>launch();$('demo').onclick=()=>launch(true);$('pause').onclick=pause;
 addEventListener('blur',()=>{if(mode==='play')display('pause')});
 addEventListener('keydown',e=>{
  if(e.repeat||$('still').open)return;
+ if(e.code==='Enter'&&mode==='pause'){e.preventDefault();launch();return}
  if(e.code==='KeyC')photo();
  if(e.code==='Escape'||e.code==='KeyP')pause();
  if(e.code==='Enter'&&mode!=='play'&&e.target.tagName!=='BUTTON'){e.preventDefault();launch()}
@@ -58,7 +69,9 @@ $('ocean').onpointerdown=e=>{
 $('ocean').onpointermove=e=>{
  if(!drag||e.pointerId!==drag.id)return;
  const k=max(20/innerWidth,15/innerHeight);
- target={x:drag.a+(e.clientX-drag.x)*k,y:drag.b-(e.clientY-drag.y)*k};
+ const x=drag.a+(e.clientX-drag.x)*k,y=drag.b-(e.clientY-drag.y)*k;
+ target={x:Flight.clamp(x,-7.8,7.8),y:Flight.clamp(y,1.25,9.75)};
+ drag.a+=target.x-x;drag.b+=target.y-y;
 };
 $('ocean').onlostpointercapture=()=>{drag=target=null};
 function gate(e){
@@ -74,7 +87,7 @@ function tick(dt){
  }else if(mode==='play'){
    const down=(a,b)=>Number(keys.has(a)||keys.has(b));
    const charged=s.charged;
-   Flight.step(s,{x:down('ArrowRight','KeyD')-down('ArrowLeft','KeyA'),y:down('ArrowUp','KeyW')-down('ArrowDown','KeyS'),target,slow:focus||keys.has('Space')},dt,gate);
+   Flight.step(s,demo?Flight.pilot(s):{x:down('ArrowRight','KeyD')-down('ArrowLeft','KeyA'),y:down('ArrowUp','KeyW')-down('ArrowDown','KeyS'),target,slow:focus||keys.has('Space')},dt,gate);
    if(!charged&&s.charged)breeze.rush(550,4900,.6);
    const ring=Flight.rings[s.next];
    $('current').textContent=s.charged?'Pull up through the ring for +350':ring?.current&&ring.z-s.z>14?'Dive into the blue current for a bonus':'';
@@ -84,11 +97,11 @@ function tick(dt){
    $('route').textContent='RING '+min(24,s.next+1)+' / 24';
    $('progress').style.width=(s.z/876*100)+'%';
    $('charge').style.width=(100*s.focus)+'%';
-   $('aim').textContent=s.next<2?'Aim the diamond into the ring':s.combo+' STREAK  ·  ×'+min(5,s.combo+1);
+   $('aim').textContent=demo?'DEMO  ·  '+Math.round(frames/max(.01,elapsed))+' FPS':s.next<2?'Aim the diamond into the ring':s.combo+' STREAK  ·  ×'+min(5,s.combo+1);
    feedback=max(0,feedback-dt*1.24);
    $('call').style.opacity=min(1,feedback*3);
    if(s.status!=='flying'){
-     best=max(best,s.score);try{localStorage.setItem('sunspool1',String(best))}catch{}
+     if(!demo){best=max(best,s.score);try{localStorage.setItem('sunspool1',String(best))}catch{}}
      display(s.status);
    }
  }else return;
@@ -184,7 +197,8 @@ function paint(dt){
  }
 }
 function frame(now){
- const dt=max(0,min(.075,(now-last)/1000));last=now;
+ const raw=max(0,(now-last)/1000),dt=min(.075,raw);last=now;
+ if(mode==='play'&&raw>0){frames++;elapsed+=raw}
  if(mode==='title'||mode==='play')clock+=dt;
  tick(dt);paint(dt);requestAnimationFrame(frame);
 }
