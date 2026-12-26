@@ -28,6 +28,13 @@ h1{font:bold italic min(16vw,16vh)/.99 Georgia,serif;letter-spacing:-.067em;marg
 #track{top:calc(4% + 27px);width:min(32%,370px);height:5px;left:50%;transform:translateX(-50%);background:#fff5;border-radius:8px}
 i{display:block;background:#ffdc70;height:100%;border-radius:5px}
 #pause{top:4%;right:4%;font-size:18px}
+#tools{position:fixed;right:4%;bottom:5%;display:flex;gap:8px}
+#tools button{font-size:13px;text-transform:uppercase}
+#tools.flying{top:4%;right:calc(4% + 58px);bottom:auto}
+#tools.flying button{height:45px}
+#current{position:absolute;bottom:14%;width:100%;font-size:16px;font-weight:bold;text-shadow:0 2px 4px #003952}
+@media(max-width:860px){#tools:not(.flying){top:3%;bottom:auto}#tools.flying{top:auto;bottom:13%;right:4%}#tools.flying #sound{display:none}#current{bottom:22%;padding:0 10px}}
+@media(max-height:480px){#tools:not(.flying){top:3%;bottom:auto}#tools.flying{top:4%;right:calc(4% + 55px);bottom:auto}#current{bottom:26%}}
 #focus{bottom:5%;right:4%;width:145px;line-height:1.5}
 #focus i{margin-top:4px;height:5px;background:#88fdeb}
 #call{top:21%;width:100%;font-size:clamp(18px,4vh,36px);font-weight:900;letter-spacing:.06em;text-shadow:0 2px 6px #063b54}
@@ -35,6 +42,10 @@ i{display:block;background:#ffdc70;height:100%;border-radius:5px}
 [hidden]{display:none!important}
 @media(max-width:620px){#head{top:12%}#desc{padding:0 8vw}small{font-size:12px}#route{font-size:13px}#tip{max-width:300px}#aim{max-width:42vw;font-size:14px}#focus{width:120px}}
 @media(max-height:480px){#head{top:2%}#bottom{bottom:3%;gap:1vh}#launch{padding:11px 25px;font-size:15px}#tip{font-size:14px}#best{display:none}}
+dialog{border:none;background:#08314b;padding:10px;border-radius:15px;color:white}
+dialog::backdrop{background:#062237bf}
+dialog img{max-width:88vw;max-height:73vh;display:block;border-radius:8px;margin:auto;user-select:auto;touch-action:auto;-webkit-user-select:auto}
+dialog a{display:inline-block;font:bold 15px Arial;color:#ffde87;padding:16px 25px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -48,7 +59,9 @@ i{display:block;background:#ffdc70;height:100%;border-radius:5px}
 <div id="score"><span id="points"></span><span id="life"></span></div>
 <div id="route"></div><div id="track"><i id="progress"></i></div>
 <button id="pause" aria-label="Pause">Ⅱ</button><div id="call" aria-live="polite"></div>
-<div id="aim"></div><button id="focus">FOCUS<i id="charge"></i></button>
+<div id="current"></div><div id="aim"></div><button id="focus">FOCUS<i id="charge"></i></button>
 </section>
-<script src="flight.js"></script><script src="world.js"></script><script src="game.js"></script>
+<div id="tools"><button id="sound">Sound on</button><button id="photo" title="Save a clean still of your flight (C)">Photo</button></div>
+<dialog id="still"><img alt="Sunspool flight photograph" id="picture"><a id="save" download="Sunspool.jpg">Save photo</a><button id="close">Back</button></dialog>
+<script src="wind.js"></script><script src="flight.js"></script><script src="world.js"></script><script src="game.js"></script>
 </body></html>

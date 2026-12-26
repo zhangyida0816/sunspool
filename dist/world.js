@@ -47,8 +47,13 @@ function World(canvas) {
  }
  for(let i=0;i<2500;i++)waves.push([(random()-.5)*105,random()*100,random(),random()]);
  function sky(s){
-   const sx=X+H*.255-CX*.011*H, sy=Y-.137*H, r=.092*H;
-   c.fillStyle=grad(0,Y,'#237ead','#6ecadc','#ffe3b0','#ffb287');c.fillRect(0,0,W,Y+2);
+   const dusk=clamp((s.z-255)/560,0,1);
+   const sx=X+H*(.255-.43*dusk)-CX*.011*H, sy=Y-(.137-.104*dusk)*H, r=.092*H;
+   const blend=(day,night)=>{
+     const rgb=[16,8,0].map(shift=>((day>>shift)&255)*(1-dusk)+((night>>shift)&255)*dusk);
+     return 'rgb('+rgb.join(',')+')';
+   };
+   c.fillStyle=grad(0,Y,blend(0x237ead,0x21285b),blend(0x6ecadc,0xac609e),blend(0xffe3b0,0xff9978),'#ffb287');c.fillRect(0,0,W,Y+2);
    const glow=c.createRadialGradient(sx,sy,0,sx,sy,.52*H);
    glow.addColorStop(0,'#fffcb9');glow.addColorStop(.36,'#ffdf9499');glow.addColorStop(1,'#ffca8100');
    c.fillStyle=glow;c.fillRect(0,0,W,Y);
@@ -63,7 +68,7 @@ function World(canvas) {
      const line=ridge.map(([x,h])=>[X+H*(x-.012*CX),Y-H*h]);
      poly([...line,[4*W,Y+2],[-4*W,Y+2]],['#db9c93','#b78187','#756784'][j]);
    });
-   c.fillStyle=grad(Y,H,'#ffce90','#52caca','#178ca3','#115572');c.fillRect(0,Y,W,H);
+   c.fillStyle=grad(Y,H,'#ffce90',blend(0x52caca,0x7569ac),blend(0x178ca3,0x304981),blend(0x115572,0x212656));c.fillRect(0,Y,W,H);
    for(let [x,z,n,v] of waves){
      const d=3+(z+1000-CZ)%100;
      let [a,b,k]=project(x,.11*sin(1.4*T+x*.59+z*.66),d+CZ);
@@ -166,6 +171,16 @@ function World(canvas) {
    T=t;F=min(H*.91,W*.73);Y=.41*H;X=W*.5;
    CX=s.x; CY=s.y+1.85; CZ=s.z-(hero?6.4:9.2);
    sky(s);coast();
+   // A flock sweeps over the channel. Opposed triangles fold at the wrist.
+   for(let i=0;i<9;i++){
+     const depth=17+(i*3.9+1050-s.z*.79)%56;
+     const x=8*sin(T*.38+i*.13)+i*.41-1.6, y=11+1.4*cos(i*.9+T*.4);
+     for(let side of [-1,1]){
+       const p=(u,h,w)=>project(x+side*u,y+h,CZ+depth+w);
+       const flap=.34*sin(T*3.5+i*1.8);
+       poly([p(0,0,0),p(.42,.17+flap*.43,0),p(.95,flap,-.12),p(.46,.07+flap*.43,-.18),p(0,-.06,-.3)],side===1?'#fff8d4':'#e8d4ac');
+     }
+   }
  }
  return {draw,wing,project,poly,disk,c};
 }

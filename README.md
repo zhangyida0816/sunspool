@@ -17,3 +17,13 @@ Finish 24 rings with at least one of four lives left. A hit refills 12% of Focus
 ## How it works
 
 The game projects a procedurally built 3D course onto Canvas 2D. A seeded generator builds faceted islands, conifer silhouettes and striped lighthouses. The glider banks around its longitudinal axis. Wingtip trails retain the position and orientation of previous frames. The aiming diamond is projected at the depth of the next ring, so a collision depends on its center at the crossing plane. Run `node geometry.cjs` to check finite drawing arguments across the course.
+
+## Sea skim
+
+![A banked turn beyond the first sun ring](preview.jpg)
+
+Six blue currents cross the strait. Dive to skim the surface and restore 46% Focus, then climb back into the very next ring to bank 350 extra points. A miss forfeits that bonus. The sky and reflections shift toward dusk as the course progresses.
+
+Use Photo or C to freeze a clean frame and save a JPEG. The game pauses when you take a photo during a run. Sound toggles the locally synthesized gusts and impacts. There is no music, telemetry or backend.
+
+The still above was rendered with the game's own drawing code at 1600 × 900, without the HTML controls.
